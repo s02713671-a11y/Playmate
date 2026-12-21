@@ -1,0 +1,9 @@
+
+{
+  "appId": "com.playmate.game",
+  "appName": "PLAYMATE",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
