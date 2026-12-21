@@ -1,0 +1,931 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#F5F3EE">
+    <meta name="description" content="PLAYMATE — One Phone. Two Players. Endless Fun. Play Dots and Boxes together on one phone.">
+    <meta name="color-scheme" content="light">
+
+    <meta property="og:title" content="PLAYMATE — One Phone. Two Players.">
+    <meta property="og:description" content="Bring people together with fun two-player games on one phone.">
+    <meta property="og:type" content="website">
+
+    <title>PLAYMATE — One Phone. Two Players.</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- =========================================
+         LOADING SCREEN
+    ========================================== -->
+
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-content">
+
+            <div class="loading-logo">
+                <span class="loading-logo-mark">P</span>
+            </div>
+
+            <h1 class="loading-title">PLAYMATE</h1>
+            <p class="loading-subtitle">One Phone. Two Players.</p>
+
+            <div class="loading-animation" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <p class="loading-status" id="loadingStatus">Getting things ready...</p>
+
+        </div>
+    </div>
+
+
+    <!-- =========================================
+         APP CONTAINER
+    ========================================== -->
+
+    <main class="app-container" id="appContainer">
+
+        <!-- =====================================
+             HOME SCREEN
+        ====================================== -->
+
+        <section class="screen home-screen" id="homeScreen">
+
+            <header class="home-header">
+
+                <div class="brand">
+                    <div class="brand-mark">P</div>
+                    <span class="brand-name">PLAYMATE</span>
+                </div>
+
+                <button class="icon-button" id="homeSettingsBtn"
+                        type="button" aria-label="Open settings">
+                    <span class="settings-icon">⚙</span>
+                </button>
+
+            </header>
+
+
+            <div class="home-content">
+
+                <div class="home-badge" data-i18n="homeBadge">
+                    TWO PLAYERS · ONE PHONE
+                </div>
+
+                <h1 class="home-title">
+                    <span data-i18n="homeTitle1">Play Together.</span>
+                    <span class="gradient-text" data-i18n="homeTitle2">Have More Fun.</span>
+                </h1>
+
+                <p class="home-description" data-i18n="homeDescription">
+                    Bring your people together with fun games on one phone.
+                </p>
+
+
+                <div class="game-preview" aria-hidden="true">
+
+                    <div class="preview-board">
+
+                        <div class="preview-row">
+                            <span></span><i></i><span></span><i></i><span></span>
+                        </div>
+
+                        <div class="preview-row">
+                            <i></i><b class="preview-box violet-box"></b><i></i>
+                            <b class="preview-box orange-box"></b><i></i>
+                        </div>
+
+                        <div class="preview-row">
+                            <span></span><i></i><span></span><i></i><span></span>
+                        </div>
+
+                        <div class="preview-row">
+                            <i></i><b class="preview-box orange-box"></b><i></i>
+                            <b class="preview-box violet-box"></b><i></i>
+                        </div>
+
+                        <div class="preview-row">
+                            <span></span><i></i><span></span><i></i><span></span>
+                        </div>
+
+                    </div>
+
+                    <div class="preview-player preview-player-one">
+                        <span class="preview-player-dot"></span>
+                        <span data-i18n="playerOne">Player 1</span>
+                    </div>
+
+                    <div class="preview-player preview-player-two">
+                        <span class="preview-player-dot"></span>
+                        <span data-i18n="playerTwo">Player 2</span>
+                    </div>
+
+                </div>
+
+
+                <button class="primary-button play-button" id="homePlayBtn" type="button">
+                    <span data-i18n="homePlayBtn">Let's Play</span>
+                    <span class="button-arrow">→</span>
+                </button>
+
+                <p class="home-footnote" data-i18n="homeFootnote">
+                    No account needed · Just pass and play
+                </p>
+
+            </div>
+
+
+            <footer class="app-footer">
+                <span>PLAYMATE</span>
+                <span class="footer-dot">•</span>
+                <span data-i18n="footerTagline">Made for playing together</span>
+            </footer>
+
+        </section>
+
+
+
+        <!-- =====================================
+             PLAYER SETUP SCREEN
+        ====================================== -->
+
+        <section class="screen setup-screen" id="setupScreen" hidden>
+
+            <header class="screen-header">
+
+                <button class="back-button" id="setupBackBtn" type="button"
+                        aria-label="Go back">
+                    ←
+                </button>
+
+                <div class="screen-heading">
+                    <p class="eyebrow" data-i18n="setupEyebrow">LET'S GET STARTED</p>
+                    <h2 data-i18n="setupTitle">Who's Playing?</h2>
+                </div>
+
+                <div class="header-spacer"></div>
+
+            </header>
+
+
+            <div class="setup-content">
+
+                <div class="player-setup-card player-setup-one">
+
+                    <div class="player-card-top">
+                        <span class="player-number">01</span>
+                        <span class="player-color-preview violet-preview"></span>
+                    </div>
+
+                    <label for="player1Name" data-i18n="playerOneLabel">
+                        PLAYER 1
+                    </label>
+
+                    <input
+                        type="text"
+                        id="player1Name"
+                        maxlength="16"
+                        value="Player 1"
+                        autocomplete="off"
+                        placeholder="Enter name"
+                    >
+
+                    <p class="color-label" data-i18n="chooseColor">
+                        Choose your color
+                    </p>
+
+                    <div class="color-options" id="player1Colors">
+
+                        <button class="color-option active"
+                                type="button"
+                                data-color="#6558DF"
+                                style="--choice-color:#6558DF"
+                                aria-label="Violet"
+                                aria-pressed="true"></button>
+
+                        <button class="color-option"
+                                type="button"
+                                data-color="#E69A48"
+                                style="--choice-color:#E69A48"
+                                aria-label="Orange"
+                                aria-pressed="false"></button>
+
+                        <button class="color-option"
+                                type="button"
+                                data-color="#A78BFA"
+                                style="--choice-color:#A78BFA"
+                                aria-label="Lavender"
+                                aria-pressed="false"></button>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="versus-divider">
+                    <span></span>
+                    <b>VS</b>
+                    <span></span>
+                </div>
+
+
+
+                <div class="player-setup-card player-setup-two">
+
+                    <div class="player-card-top">
+                        <span class="player-number">02</span>
+                        <span class="player-color-preview orange-preview"></span>
+                    </div>
+
+                    <label for="player2Name" data-i18n="playerTwoLabel">
+                        PLAYER 2
+                    </label>
+
+                    <input
+                        type="text"
+                        id="player2Name"
+                        maxlength="16"
+                        value="Player 2"
+                        autocomplete="off"
+                        placeholder="Enter name"
+                    >
+
+                    <p class="color-label" data-i18n="chooseColor">
+                        Choose your color
+                    </p>
+
+                    <div class="color-options" id="player2Colors">
+
+                        <button class="color-option"
+                                type="button"
+                                data-color="#6558DF"
+                                style="--choice-color:#6558DF"
+                                aria-label="Violet"
+                                aria-pressed="false"></button>
+
+                        <button class="color-option active"
+                                type="button"
+                                data-color="#E69A48"
+                                style="--choice-color:#E69A48"
+                                aria-label="Orange"
+                                aria-pressed="true"></button>
+
+                        <button class="color-option"
+                                type="button"
+                                data-color="#A78BFA"
+                                style="--choice-color:#A78BFA"
+                                aria-label="Lavender"
+                                aria-pressed="false"></button>
+
+                    </div>
+
+                </div>
+
+
+                <button class="primary-button setup-continue-button"
+                        id="playersContinueBtn" type="button">
+                    <span data-i18n="continueBtn">Continue</span>
+                    <span class="button-arrow">→</span>
+                </button>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================
+             GAME SETUP SCREEN
+        ====================================== -->
+
+        <section class="screen game-setup-screen" id="gameSetupScreen" hidden>
+
+            <header class="screen-header">
+
+                <button class="back-button" id="gameSetupBackBtn"
+                        type="button" aria-label="Go back">
+                    ←
+                </button>
+
+                <div class="screen-heading">
+                    <p class="eyebrow" data-i18n="gameSetupEyebrow">ONE LAST THING</p>
+                    <h2 data-i18n="gameSetupTitle">Game Setup</h2>
+                </div>
+
+                <div class="header-spacer"></div>
+
+            </header>
+
+
+            <div class="game-setup-content">
+
+                <div class="setup-section">
+
+                    <div class="section-title-row">
+                        <div>
+                            <h3 data-i18n="gridSizeTitle">Grid Size</h3>
+                            <p data-i18n="gridSizeDescription">
+                                Choose how big your board will be.
+                            </p>
+                        </div>
+
+                        <span class="setup-value" id="selectedGridSize">5 × 5</span>
+                    </div>
+
+
+                    <div class="grid-options" id="gridOptions">
+
+                        <button class="grid-option" type="button" data-size="4">4 × 4</button>
+                        <button class="grid-option active" type="button" data-size="5">5 × 5</button>
+                        <button class="grid-option" type="button" data-size="6">6 × 6</button>
+                        <button class="grid-option" type="button" data-size="7">7 × 7</button>
+                        <button class="grid-option" type="button" data-size="8">8 × 8</button>
+                        <button class="grid-option" type="button" data-size="9">9 × 9</button>
+                        <button class="grid-option" type="button" data-size="10">10 × 10</button>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="setup-section timer-setup-section">
+
+                    <div class="section-title-row">
+                        <div>
+                            <h3 data-i18n="timerTitle">Game Timer</h3>
+                            <p data-i18n="timerDescription">
+                                Keep track of your playing time.
+                            </p>
+                        </div>
+
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="timerToggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                </div>
+
+
+                <button class="primary-button start-game-button"
+                        id="startGameBtn" type="button">
+                    <span data-i18n="startGameBtn">Start Game</span>
+                    <span class="button-arrow">→</span>
+                </button>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================
+             GAME SCREEN
+        ====================================== -->
+
+        <section class="screen game-screen" id="gameScreen" hidden>
+
+            <header class="game-header">
+
+                <div class="live-player player-one-score">
+
+                    <div class="live-player-info">
+                        <span class="live-player-dot"></span>
+                        <span class="live-player-name" id="gamePlayer1Name">Player 1</span>
+                    </div>
+
+                    <strong id="player1Score">0</strong>
+
+                </div>
+
+
+                <div class="game-status">
+
+                    <div class="turn-indicator" id="turnIndicator">
+                        <span class="turn-dot"></span>
+                        <span id="turnText">Player 1's Turn</span>
+                    </div>
+
+                    <div class="game-timer" id="gameTimer" hidden>
+                        <span class="timer-icon">◷</span>
+                        <span id="timerDisplay">00:00</span>
+                    </div>
+
+                </div>
+
+
+                <div class="live-player player-two-score">
+
+                    <strong id="player2Score">0</strong>
+
+                    <div class="live-player-info">
+                        <span class="live-player-dot"></span>
+                        <span class="live-player-name" id="gamePlayer2Name">Player 2</span>
+                    </div>
+
+                </div>
+
+
+                <button class="game-menu-button" id="gameMenuBtn"
+                        type="button" aria-label="Game menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
+            </header>
+
+
+
+            <div class="game-board-area">
+
+                <div class="game-board" id="gameBoard"
+                     aria-label="Dots and Boxes game board">
+                </div>
+
+            </div>
+
+
+
+            <!-- GAME MENU -->
+
+            <div class="game-menu" id="gameMenu" hidden>
+
+                <button class="menu-option" id="pauseGameBtn" type="button">
+                    <span class="menu-option-icon">Ⅱ</span>
+                    <span data-i18n="pauseBtn">Pause Game</span>
+                </button>
+
+                <button class="menu-option" id="gameSettingsBtn" type="button">
+                    <span class="menu-option-icon">⚙</span>
+                    <span data-i18n="settingsTitle">Settings</span>
+                </button>
+
+                <button class="menu-option danger-option" id="quitGameBtn" type="button">
+                    <span class="menu-option-icon">↩</span>
+                    <span data-i18n="quitBtn">Quit Game</span>
+                </button>
+
+            </div>
+
+
+
+            <!-- PAUSE OVERLAY -->
+
+            <div class="pause-overlay" id="pauseOverlay" hidden>
+
+                <div class="pause-card">
+
+                    <div class="pause-icon">Ⅱ</div>
+
+                    <p class="eyebrow" data-i18n="gamePausedEyebrow">
+                        TAKE YOUR TIME
+                    </p>
+
+                    <h2 data-i18n="gamePausedTitle">Game Paused</h2>
+
+                    <p data-i18n="gamePausedDescription">
+                        Your game is waiting for you.
+                    </p>
+
+                    <button class="primary-button pause-resume-button"
+                            id="resumeGameBtn" type="button">
+                        <span data-i18n="resumeBtn">Resume Game</span>
+                    </button>
+
+                    <button class="text-button pause-quit-button"
+                            id="pauseQuitBtn" type="button">
+                        <span data-i18n="quitBtn">Quit Game</span>
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================
+             RESULT SCREEN
+        ====================================== -->
+
+        <section class="screen result-screen" id="resultScreen" hidden>
+
+            <div class="result-content">
+
+                <div class="result-icon" id="resultIcon">🏆</div>
+
+                <p class="eyebrow" data-i18n="gameOverEyebrow">GAME COMPLETED</p>
+
+                <h1 class="result-title" id="resultTitle">Player 1 Wins!</h1>
+
+                <p class="result-subtitle" id="resultSubtitle">
+                    Great game! Well played.
+                </p>
+
+
+                <div class="result-score-card">
+
+                    <div class="result-player result-player-one">
+                        <span class="result-player-name" id="resultPlayer1Name">Player 1</span>
+                        <strong id="resultPlayer1Score">0</strong>
+                    </div>
+
+                    <div class="result-divider">—</div>
+
+                    <div class="result-player result-player-two">
+                        <span class="result-player-name" id="resultPlayer2Name">Player 2</span>
+                        <strong id="resultPlayer2Score">0</strong>
+                    </div>
+
+                </div>
+
+
+                <div class="result-actions">
+
+                    <button class="primary-button" id="playAgainBtn" type="button">
+                        <span data-i18n="playAgainBtn">Play Again</span>
+                        <span class="button-arrow">↻</span>
+                    </button>
+
+                    <button class="secondary-button" id="resultHomeBtn" type="button">
+                        <span data-i18n="backHomeBtn">Back to Home</span>
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================
+             SETTINGS SCREEN
+        ====================================== -->
+
+        <section class="screen settings-screen" id="settingsScreen" hidden>
+
+            <header class="screen-header">
+
+                <button class="back-button" id="settingsBackBtn"
+                        type="button" aria-label="Go back">
+                    ←
+                </button>
+
+                <div class="screen-heading">
+                    <p class="eyebrow" data-i18n="settingsEyebrow">MAKE IT YOURS</p>
+                    <h2 data-i18n="settingsTitle">Settings</h2>
+                </div>
+
+                <div class="header-spacer"></div>
+
+            </header>
+
+
+            <div class="settings-content">
+
+                <div class="settings-group">
+
+                    <h3 data-i18n="audioSettingsTitle">Audio & Feedback</h3>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span class="setting-icon">♫</span>
+                            <div>
+                                <strong data-i18n="soundTitle">Sound Effects</strong>
+                                <p data-i18n="soundDescription">Game sounds and feedback</p>
+                            </div>
+                        </div>
+
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="soundToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span class="setting-icon">♪</span>
+                            <div>
+                                <strong data-i18n="musicTitle">Background Music</strong>
+                                <p data-i18n="musicDescription">Music while playing</p>
+                            </div>
+                        </div>
+
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="musicToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span class="setting-icon">✳</span>
+                            <div>
+                                <strong data-i18n="vibrationTitle">Vibration</strong>
+                                <p data-i18n="vibrationDescription">Touch feedback on supported devices</p>
+                            </div>
+                        </div>
+
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="vibrationToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                </div>
+
+
+
+                <div class="settings-group">
+
+                    <h3 data-i18n="generalSettingsTitle">General</h3>
+
+                    <div class="setting-row language-setting-row">
+
+                        <div class="setting-info">
+                            <span class="setting-icon">文</span>
+                            <div>
+                                <strong data-i18n="languageTitle">Language</strong>
+                                <p data-i18n="languageDescription">Choose your preferred language</p>
+                            </div>
+                        </div>
+
+                        <select id="languageSelect" aria-label="Select language">
+                            <option value="en">English</option>
+                            <option value="hi">हिंदी</option>
+                        </select>
+
+                    </div>
+
+
+                    <button class="setting-row tutorial-setting-row"
+                            id="openTutorialBtn" type="button">
+
+                        <div class="setting-info">
+                            <span class="setting-icon">?</span>
+                            <div>
+                                <strong data-i18n="howToPlayTitle">How to Play</strong>
+                                <p data-i18n="howToPlayDescription">Learn the game rules</p>
+                            </div>
+                        </div>
+
+                        <span class="setting-arrow">→</span>
+
+                    </button>
+
+                </div>
+
+
+                <div class="settings-version">
+                    <span>PLAYMATE</span>
+                    <span>Version 1.0</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================
+             CUSTOM POPUP
+        ====================================== -->
+
+        <div class="popup-overlay" id="customPopup" hidden>
+
+            <div class="popup-card" id="popupCard">
+
+                <div class="popup-icon" id="popupIcon">!</div>
+
+                <h3 id="popupTitle">Are you sure?</h3>
+
+                <p id="popupMessage">Please confirm your action.</p>
+
+                <div class="popup-actions">
+
+                    <button class="secondary-button"
+                            id="popupCancelBtn" type="button">
+                        Cancel
+                    </button>
+
+                    <button class="primary-button"
+                            id="popupConfirmBtn" type="button">
+                        Confirm
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =====================================
+             HOW TO PLAY TUTORIAL
+        ====================================== -->
+
+        <div class="tutorial-overlay" id="tutorialOverlay" hidden>
+
+            <div class="tutorial-modal">
+
+                <div class="tutorial-header">
+
+                    <span class="eyebrow" data-i18n="tutorialEyebrow">
+                        QUICK GUIDE
+                    </span>
+
+                    <button class="tutorial-close"
+                            id="closeTutorialBtn"
+                            type="button"
+                            aria-label="Close tutorial">
+                        ×
+                    </button>
+
+                </div>
+
+
+                <div class="tutorial-progress" id="tutorialProgress">
+                    <span class="active"></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+
+                <div class="tutorial-slides" id="tutorialSlides">
+
+                    <div class="tutorial-slide active" data-slide="0">
+
+                        <div class="tutorial-visual tutorial-visual-one">
+                            <div class="tutorial-dots-grid">
+                                <span></span><span></span><span></span>
+                                <span></span><span></span><span></span>
+                                <span></span><span></span><span></span>
+                            </div>
+                        </div>
+
+                        <h2 data-i18n="tutorialTitle1">Connect the Dots</h2>
+
+                        <p data-i18n="tutorialText1">
+                            Take turns drawing one line between two neighbouring dots.
+                        </p>
+
+                    </div>
+
+
+
+                    <div class="tutorial-slide" data-slide="1">
+
+                        <div class="tutorial-visual tutorial-visual-two">
+                            <div class="tutorial-box-demo">
+                                <span class="demo-dot top-left"></span>
+                                <span class="demo-dot top-right"></span>
+                                <span class="demo-dot bottom-left"></span>
+                                <span class="demo-dot bottom-right"></span>
+                                <span class="demo-line demo-top"></span>
+                                <span class="demo-line demo-right"></span>
+                                <span class="demo-line demo-bottom"></span>
+                                <span class="demo-line demo-left"></span>
+                            </div>
+                        </div>
+
+                        <h2 data-i18n="tutorialTitle2">Complete a Box</h2>
+
+                        <p data-i18n="tutorialText2">
+                            Draw the fourth side of a box to claim it.
+                        </p>
+
+                    </div>
+
+
+
+                    <div class="tutorial-slide" data-slide="2">
+
+                        <div class="tutorial-visual tutorial-visual-three">
+                            <div class="tutorial-extra-turn">
+                                <span>+1</span>
+                                <small>EXTRA TURN</small>
+                            </div>
+                        </div>
+
+                        <h2 data-i18n="tutorialTitle3">Play Again</h2>
+
+                        <p data-i18n="tutorialText3">
+                            Complete a box and you get another turn.
+                        </p>
+
+                    </div>
+
+
+
+                    <div class="tutorial-slide" data-slide="3">
+
+                        <div class="tutorial-visual tutorial-visual-four">
+                            <div class="tutorial-trophy">🏆</div>
+                        </div>
+
+                        <h2 data-i18n="tutorialTitle4">Win the Game</h2>
+
+                        <p data-i18n="tutorialText4">
+                            The player with the most boxes at the end wins.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="tutorial-controls">
+
+                    <button class="text-button"
+                            id="tutorialPrevBtn" type="button">
+                        <span data-i18n="tutorialPrevious">Back</span>
+                    </button>
+
+                    <span class="tutorial-step-count" id="tutorialStepCount">
+                        1 / 4
+                    </span>
+
+                    <button class="primary-button"
+                            id="tutorialNextBtn" type="button">
+                        <span data-i18n="tutorialNext">Next</span>
+                        <span class="button-arrow">→</span>
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+
+    <!-- =========================================
+         LANDSCAPE ORIENTATION PROMPT
+         Kept outside game and result screens.
+    ========================================== -->
+
+    <div class="orientation-overlay" id="orientationOverlay" hidden>
+
+        <div class="orientation-card">
+
+            <div class="orientation-phone">
+                <div class="phone-shape"></div>
+                <span class="rotate-arrow">↻</span>
+            </div>
+
+            <p class="eyebrow" data-i18n="orientationEyebrow">
+                READY TO PLAY?
+            </p>
+
+            <h2 data-i18n="orientationTitle">Rotate Your Phone</h2>
+
+            <p data-i18n="orientationDescription">
+                Turn your phone horizontally to enjoy the game.
+            </p>
+
+            <span class="orientation-hint" data-i18n="orientationHint">
+                LANDSCAPE MODE
+            </span>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
+    <script src="js/app.js"></script>
+    <script src="js/game.js"></script>
+
+</body>
+</html>
