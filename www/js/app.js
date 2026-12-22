@@ -269,8 +269,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     window.playmateState = {
-        players: players,
-        settings: settings
+    players: players,
+    settings: settings,
+    mode: "twoPlayers",
+    difficulty: "easy"
     };
 
 
@@ -1024,16 +1026,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function readPlayerSetup() {
 
-        const name1 = getElement("player1Name");
-        const name2 = getElement("player2Name");
+    const name1 = getElement("player1Name");
+    const name2 = getElement("player2Name");
 
-        players[0].name = name1 && name1.value.trim()
-            ? name1.value.trim()
-            : getText("playerOne");
+    players[0].name = name1 && name1.value.trim()
+        ? name1.value.trim()
+        : getText("playerOne");
+
+    if (window.playmateState.mode === "dotty") {
+
+        players[1].name = "DOTTY";
+
+        // DOTTY automatically gets a different color.
+        players[1].color =
+            players[0].color === "#E69A48"
+                ? "#6558DF"
+                : "#E69A48";
+
+    } else {
 
         players[1].name = name2 && name2.value.trim()
             ? name2.value.trim()
             : getText("playerTwo");
+
+    }
 
     }
 
@@ -1062,6 +1078,61 @@ document.addEventListener("DOMContentLoaded", () => {
     setupPlayerColors("player1Colors", 0);
     setupPlayerColors("player2Colors", 1);
 
+   // =====================================
+// DOTTY MODE SELECTION
+// =====================================
+
+const modeOptions = getElement("modeOptions");
+const dottyDifficulty = getElement("dottyDifficulty");
+
+if (modeOptions) {
+
+    modeOptions.querySelectorAll(".mode-option").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            modeOptions.querySelectorAll(".mode-option").forEach(option => {
+                option.classList.remove("active");
+            });
+
+            button.classList.add("active");
+
+            window.playmateState.mode = button.dataset.mode;
+
+            if (dottyDifficulty) {
+                dottyDifficulty.hidden =
+                    window.playmateState.mode !== "dotty";
+            }
+
+        });
+
+    });
+
+}
+
+
+const difficultyOptions = getElement("difficultyOptions");
+
+if (difficultyOptions) {
+
+    difficultyOptions.querySelectorAll(".difficulty-option").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            difficultyOptions.querySelectorAll(".difficulty-option").forEach(option => {
+                option.classList.remove("active");
+            });
+
+            button.classList.add("active");
+
+            window.playmateState.difficulty =
+                button.dataset.difficulty;
+
+        });
+
+    });
+
+}
 
     // =====================================
     // 13. GRID SIZE SETUP
