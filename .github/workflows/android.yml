@@ -38,6 +38,9 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Install Screen Orientation Plugin
+        run: npm install @capacitor/screen-orientation
+
       - name: Sync Capacitor
         run: npx cap sync android
 
