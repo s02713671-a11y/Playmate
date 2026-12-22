@@ -14,4 +14,5 @@
   "devDependencies": {
     "@capacitor/cli": "^8.0.0"
   }
+  "@capacitor/screen-orientation": "^8.0.0"
 }
