@@ -448,46 +448,97 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function showScreen(name) {
 
-        if (!screens[name]) {
-            return;
+    if (!screens[name]) {
+        return;
+    }
+
+    Object.keys(screens).forEach(screenName => {
+
+        const screen = screens[screenName];
+
+        if (screen) {
+            screen.hidden = screenName !== name;
         }
 
-        Object.keys(screens).forEach(screenName => {
+    });
 
-            const screen = screens[screenName];
+    currentScreen = name;
 
-            if (screen) {
-                screen.hidden = screenName !== name;
-            }
+    // =====================================
+    // SCREEN ORIENTATION CONTROL
+    // =====================================
 
-        });
+    if (name === "home") {
 
-        currentScreen = name;
+        document.body.classList.remove("game-active");
 
-        if (name === "home") {
-            document.body.classList.remove("game-active");
-            hideOrientationPrompt();
+        hideOrientationPrompt();
+
+        window.playmateOrientation?.portrait();
+
+    } else if (name === "settings") {
+
+        if (
+            settingsReturnScreen === "game" ||
+            settingsReturnScreen === "result"
+        ) {
+
+            window.playmateOrientation?.landscape();
+
+        } else {
+
+            window.playmateOrientation?.portrait();
+
         }
 
-        if (name === "game" || name === "result") {
-            document.body.classList.add("game-active");
+    } else if (
+        name === "players" ||
+        name === "gameSetup" ||
+        name === "game" ||
+        name === "result"
+    ) {
+
+        window.playmateOrientation?.landscape();
+
+    }
+
+    // =====================================
+    // GAME ACTIVE STATE
+    // =====================================
+
+    if (name === "game" || name === "result") {
+
+        document.body.classList.add("game-active");
+
+    }
+
+    // =====================================
+    // CLOSE GAME MENU
+    // =====================================
+
+    if (name !== "game") {
+
+        const menu = getElement("gameMenu");
+
+        if (menu) {
+            menu.hidden = true;
         }
 
-        if (name !== "game") {
-            const menu = getElement("gameMenu");
+    }
 
-            if (menu) {
-                menu.hidden = true;
-            }
-        }
+    // =====================================
+    // ORIENTATION PROMPT
+    // =====================================
 
-        if (name !== "game") {
-            hideOrientationPrompt();
-        }
+    if (name !== "game") {
 
-        if (name === "game") {
-            updateOrientationPrompt();
-        }
+        hideOrientationPrompt();
+
+    } else {
+
+        updateOrientationPrompt();
+
+    }
 
     }
 
