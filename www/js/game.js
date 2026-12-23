@@ -1,24 +1,12 @@
 
 /* =========================================
    PLAYMATE 1.0
-   DOTS AND BOXES GAME ENGINE
-
-   FEATURES:
-   - 4x4 to 10x10 grid
-   - Two player gameplay
-   - Box completion
-   - Extra turns
-   - Score tracking
-   - Timer
-   - Pause / Resume
-   - Winner / Draw
-   - SVG responsive board
+   DOTS AND BOXES + DOTTY AI ENGINE
 ========================================= */
 
 (() => {
 
     "use strict";
-
 
     // =====================================
     // 1. CONSTANTS
@@ -41,7 +29,6 @@
     const game = {
 
         size: 5,
-
         currentPlayer: 1,
 
         scores: [0, 0],
@@ -59,13 +46,18 @@
         totalBoxes: 0,
         claimedBoxes: 0,
 
-        svg: null
+        svg: null,
+
+        aiTimeout: null,
+        aiThinking: false,
+
+        mode: "twoPlayers"
 
     };
 
 
     // =====================================
-    // 3. HELPERS
+    // 3. BASIC HELPERS
     // =====================================
 
     function getElement(id) {
@@ -96,6 +88,7 @@
             name: "Player " + (index + 1),
             color: index === 0 ? "#6558DF" : "#E69A48"
         };
+
     }
 
 
@@ -141,6 +134,7 @@
         });
 
         return element;
+
     }
 
 
@@ -159,13 +153,344 @@
 
 
     // =====================================
-    // 4. INITIALIZE GAME
+    // 4. DOTTY AI HELPERS
+    // =====================================
+
+    function isDottyMode() {
+
+        return Boolean(
+            window.playmateState &&
+            window.playmateState.mode === "dotty"
+        );
+
+    }
+
+
+    function getDottyDifficulty() {
+
+        return window.playmateState?.difficulty || "easy";
+
+    }
+
+
+    function isDottyTurn() {
+
+        return isDottyMode() && game.currentPlayer === 2;
+
+    }
+
+
+    function clearDottyTimer() {
+
+        if (game.aiTimeout) {
+            clearTimeout(game.aiTimeout);
+            game.aiTimeout = null;
+        }
+
+        game.aiThinking = false;
+
+    }
+
+
+    // =====================================
+    // 5. DOTTY BOARD ANALYSIS
+    // =====================================
+
+    function getBoxSideCount(row, column) {
+
+        return [
+            game.horizontalEdges[row][column],
+            game.horizontalEdges[row + 1][column],
+            game.verticalEdges[row][column],
+            game.verticalEdges[row][column + 1]
+        ].filter(edge => edge !== 0).length;
+
+    }
+
+
+    function getAdjacentBoxes(orientation, row, column) {
+
+        const boxes = [];
+
+        if (orientation === "horizontal") {
+
+            if (row > 0) {
+                boxes.push([row - 1, column]);
+            }
+
+            if (row < game.size) {
+                boxes.push([row, column]);
+            }
+
+        } else {
+
+            if (column > 0) {
+                boxes.push([row, column - 1]);
+            }
+
+            if (column < game.size) {
+                boxes.push([row, column]);
+            }
+
+        }
+
+        return boxes;
+
+    }
+
+
+    function getLegalDottyMoves() {
+
+        const moves = [];
+
+        for (let row = 0; row <= game.size; row++) {
+
+            for (let column = 0; column < game.size; column++) {
+
+                if (game.horizontalEdges[row][column] === 0) {
+
+                    moves.push({
+                        orientation: "horizontal",
+                        row,
+                        column
+                    });
+
+                }
+
+            }
+
+        }
+
+
+        for (let row = 0; row < game.size; row++) {
+
+            for (let column = 0; column <= game.size; column++) {
+
+                if (game.verticalEdges[row][column] === 0) {
+
+                    moves.push({
+                        orientation: "vertical",
+                        row,
+                        column
+                    });
+
+                }
+
+            }
+
+        }
+
+        return moves;
+
+    }
+
+
+    function evaluateDottyMove(move) {
+
+        const adjacent = getAdjacentBoxes(
+            move.orientation,
+            move.row,
+            move.column
+        );
+
+        let captures = 0;
+        let danger = 0;
+
+        adjacent.forEach(([row, column]) => {
+
+            if (game.boxes[row][column] !== 0) {
+                return;
+            }
+
+            const sides = getBoxSideCount(row, column);
+
+            if (sides === 3) {
+                captures++;
+            } else if (sides === 2) {
+                danger++;
+            }
+
+        });
+
+        return {
+            ...move,
+            captures,
+            danger
+        };
+
+    }
+
+
+    // =====================================
+    // 6. DOTTY MOVE DECISION
+    // =====================================
+
+    function chooseDottyMove() {
+
+        const moves = getLegalDottyMoves();
+
+        if (moves.length === 0) {
+            return null;
+        }
+
+        const evaluated = moves.map(evaluateDottyMove);
+
+        const difficulty = getDottyDifficulty();
+
+
+        // EASY
+
+        if (difficulty === "easy") {
+
+            const captures = evaluated.filter(
+                move => move.captures > 0
+            );
+
+            const choices = captures.length > 0
+                ? captures
+                : evaluated;
+
+            return choices[
+                Math.floor(Math.random() * choices.length)
+            ];
+
+        }
+
+
+        // MEDIUM
+
+        if (difficulty === "medium") {
+
+            const captures = evaluated.filter(
+                move => move.captures > 0
+            );
+
+            if (captures.length > 0) {
+
+                captures.sort(
+                    (a, b) => b.captures - a.captures
+                );
+
+                return captures[0];
+
+            }
+
+            const safeMoves = evaluated.filter(
+                move => move.danger === 0
+            );
+
+            const choices = safeMoves.length > 0
+                ? safeMoves
+                : evaluated;
+
+            return choices[
+                Math.floor(Math.random() * choices.length)
+            ];
+
+        }
+
+
+        // HARD
+
+        if (difficulty === "hard") {
+
+            const captures = evaluated.filter(
+                move => move.captures > 0
+            );
+
+            if (captures.length > 0) {
+
+                captures.sort(
+                    (a, b) => b.captures - a.captures
+                );
+
+                return captures[0];
+
+            }
+
+            const safeMoves = evaluated.filter(
+                move => move.danger === 0
+            );
+
+            if (safeMoves.length > 0) {
+
+                return safeMoves[
+                    Math.floor(Math.random() * safeMoves.length)
+                ];
+
+            }
+
+            evaluated.sort(
+                (a, b) => a.danger - b.danger
+            );
+
+            return evaluated[0];
+
+        }
+
+        return evaluated[0];
+
+    }
+
+
+    // =====================================
+    // 7. DOTTY AUTO PLAY
+    // =====================================
+
+    function scheduleDottyMove() {
+
+        clearDottyTimer();
+
+        if (
+            !isDottyTurn() ||
+            game.paused ||
+            game.finished
+        ) {
+            return;
+        }
+
+        game.aiThinking = true;
+
+        game.aiTimeout = setTimeout(() => {
+
+            game.aiTimeout = null;
+            game.aiThinking = false;
+
+            if (
+                !isDottyTurn() ||
+                game.paused ||
+                game.finished
+            ) {
+                return;
+            }
+
+            const move = chooseDottyMove();
+
+            if (!move) {
+                return;
+            }
+
+            makeMove(
+                move.orientation,
+                move.row,
+                move.column,
+                true
+            );
+
+        }, 750);
+
+    }
+
+
+    // =====================================
+    // 8. START GAME
     // =====================================
 
     function startDotsBoxesGame() {
 
         stopTimer();
         stopMusic();
+        clearDottyTimer();
 
         const settings = window.playmateState
             ? window.playmateState.settings
@@ -175,6 +500,10 @@
             4,
             Math.min(10, Number(settings.gridSize) || 5)
         );
+
+        game.mode = isDottyMode()
+            ? "dotty"
+            : "twoPlayers";
 
         game.currentPlayer = 1;
 
@@ -193,8 +522,7 @@
         game.boxes = [];
 
 
-        // Horizontal edges:
-        // (size + 1) rows, each with size edges.
+        // Horizontal edges
 
         for (let row = 0; row <= game.size; row++) {
 
@@ -209,8 +537,7 @@
         }
 
 
-        // Vertical edges:
-        // size rows, each with (size + 1) edges.
+        // Vertical edges
 
         for (let row = 0; row < game.size; row++) {
 
@@ -225,10 +552,7 @@
         }
 
 
-        // Boxes:
-        // 0 = empty
-        // 1 = Player 1
-        // 2 = Player 2
+        // Boxes
 
         for (let row = 0; row < game.size; row++) {
 
@@ -281,14 +605,16 @@
 
         console.log(
             "PLAYMATE game started:",
-            game.size + " x " + game.size
+            game.size + " x " + game.size,
+            "Mode:",
+            game.mode
         );
 
     }
 
 
     // =====================================
-    // 5. PLAYER NAMES AND COLORS
+    // 9. PLAYER NAMES AND COLORS
     // =====================================
 
     function updatePlayerNames() {
@@ -311,18 +637,24 @@
         const scoreTwo = document.querySelector(".player-two-score");
 
         if (scoreOne) {
-            scoreOne.style.setProperty("--player-color", player1.color);
+            scoreOne.style.setProperty(
+                "--player-color",
+                player1.color
+            );
         }
 
         if (scoreTwo) {
-            scoreTwo.style.setProperty("--player-color", player2.color);
+            scoreTwo.style.setProperty(
+                "--player-color",
+                player2.color
+            );
         }
 
     }
 
 
     // =====================================
-    // 6. SCORE DISPLAY
+    // 10. SCORE DISPLAY
     // =====================================
 
     function updateScores() {
@@ -342,7 +674,7 @@
 
 
     // =====================================
-    // 7. TURN DISPLAY
+    // 11. TURN DISPLAY
     // =====================================
 
     function updateTurn() {
@@ -388,33 +720,40 @@
         const playerTwo = document.querySelector(".player-two-score");
 
         if (playerOne) {
+
             playerOne.classList.toggle(
                 "active-player",
                 game.currentPlayer === 1
             );
+
         }
 
         if (playerTwo) {
+
             playerTwo.classList.toggle(
                 "active-player",
                 game.currentPlayer === 2
             );
+
         }
+
 
         const gameScreen = getElement("gameScreen");
 
         if (gameScreen) {
+
             gameScreen.classList.toggle(
                 "player-two-turn",
                 game.currentPlayer === 2
             );
+
         }
 
     }
 
 
     // =====================================
-    // 8. CREATE GAME BOARD
+    // 12. CREATE GAME BOARD
     // =====================================
 
     function createBoard() {
@@ -435,29 +774,39 @@
 
 
         const svg = createSVGElement("svg", {
+
             viewBox: "0 0 " + dimension + " " + dimension,
+
             width: "100%",
             height: "100%",
+
             role: "group",
+
             "aria-label": "Dots and Boxes board",
+
             preserveAspectRatio: "xMidYMid meet"
+
         });
 
 
-        // Board background.
+        // Background
 
         const background = createSVGElement("rect", {
+
             x: 0,
             y: 0,
+
             width: dimension,
             height: dimension,
+
             fill: "transparent"
+
         });
 
         svg.appendChild(background);
 
 
-        // Box areas.
+        // Box layer
 
         const boxLayer = createSVGElement("g", {
             class: "box-layer"
@@ -472,15 +821,21 @@
                 const y = BOARD_PADDING + row * DOT_SPACING;
 
                 const box = createSVGElement("rect", {
-                    x: x,
-                    y: y,
+
+                    x,
+                    y,
+
                     width: DOT_SPACING,
                     height: DOT_SPACING,
+
                     fill: "transparent",
                     stroke: "none",
+
                     class: "game-box",
+
                     "data-row": row,
                     "data-column": column
+
                 });
 
                 boxLayer.appendChild(box);
@@ -492,14 +847,14 @@
         svg.appendChild(boxLayer);
 
 
-        // Line layer.
+        // Line layer
 
         const lineLayer = createSVGElement("g", {
             class: "line-layer"
         });
 
 
-        // Horizontal edges.
+        // Horizontal edges
 
         for (let row = 0; row <= size; row++) {
 
@@ -507,15 +862,19 @@
 
                 const x1 = BOARD_PADDING + column * DOT_SPACING;
                 const x2 = x1 + DOT_SPACING;
+
                 const y = BOARD_PADDING + row * DOT_SPACING;
 
                 const line = createSVGElement("line", {
-                    x1: x1,
+
+                    x1,
                     y1: y,
-                    x2: x2,
+
+                    x2,
                     y2: y,
 
                     stroke: "transparent",
+
                     "stroke-width": HIT_WIDTH,
                     "stroke-linecap": "round",
 
@@ -527,23 +886,34 @@
                     "data-orientation": "horizontal",
 
                     "pointer-events": "stroke"
+
                 });
+
 
                 line.addEventListener("click", () => {
                     makeMove("horizontal", row, column);
                 });
 
+
                 line.addEventListener("keydown", event => {
 
-                    if (event.key === "Enter" || event.key === " ") {
+                    if (
+                        event.key === "Enter" ||
+                        event.key === " "
+                    ) {
+
                         event.preventDefault();
+
                         makeMove("horizontal", row, column);
+
                     }
 
                 });
 
+
                 line.setAttribute("tabindex", "0");
                 line.setAttribute("role", "button");
+
                 line.setAttribute(
                     "aria-label",
                     "Draw horizontal line"
@@ -556,23 +926,27 @@
         }
 
 
-        // Vertical edges.
+        // Vertical edges
 
         for (let row = 0; row < size; row++) {
 
             for (let column = 0; column <= size; column++) {
 
                 const x = BOARD_PADDING + column * DOT_SPACING;
+
                 const y1 = BOARD_PADDING + row * DOT_SPACING;
                 const y2 = y1 + DOT_SPACING;
 
                 const line = createSVGElement("line", {
+
                     x1: x,
-                    y1: y1,
+                    y1,
+
                     x2: x,
-                    y2: y2,
+                    y2,
 
                     stroke: "transparent",
+
                     "stroke-width": HIT_WIDTH,
                     "stroke-linecap": "round",
 
@@ -584,23 +958,34 @@
                     "data-orientation": "vertical",
 
                     "pointer-events": "stroke"
+
                 });
+
 
                 line.addEventListener("click", () => {
                     makeMove("vertical", row, column);
                 });
 
+
                 line.addEventListener("keydown", event => {
 
-                    if (event.key === "Enter" || event.key === " ") {
+                    if (
+                        event.key === "Enter" ||
+                        event.key === " "
+                    ) {
+
                         event.preventDefault();
+
                         makeMove("vertical", row, column);
+
                     }
 
                 });
 
+
                 line.setAttribute("tabindex", "0");
                 line.setAttribute("role", "button");
+
                 line.setAttribute(
                     "aria-label",
                     "Draw vertical line"
@@ -616,7 +1001,7 @@
         svg.appendChild(lineLayer);
 
 
-        // Dot layer.
+        // Dot layer
 
         const dotLayer = createSVGElement("g", {
             class: "dot-layer"
@@ -631,11 +1016,16 @@
                 const y = BOARD_PADDING + row * DOT_SPACING;
 
                 const dot = createSVGElement("circle", {
+
                     cx: x,
                     cy: y,
+
                     r: DOT_RADIUS,
+
                     fill: "#30343B",
+
                     class: "board-dot"
+
                 });
 
                 dotLayer.appendChild(dot);
@@ -655,18 +1045,39 @@
 
 
     // =====================================
-    // 9. MAKE A MOVE
+    // 13. MAKE A MOVE
     // =====================================
 
-    function makeMove(orientation, row, column) {
+    function makeMove(
+        orientation,
+        row,
+        column,
+        isAiMove = false
+    ) {
+
+        // Block human moves during DOTTY turn.
+
+        if (isDottyTurn() && !isAiMove) {
+            return;
+        }
+
+        // Only DOTTY can make AI moves.
+
+        if (isAiMove && !isDottyTurn()) {
+            return;
+        }
 
         if (game.paused || game.finished) {
             return;
         }
 
-        if (orientation !== "horizontal" && orientation !== "vertical") {
+        if (
+            orientation !== "horizontal" &&
+            orientation !== "vertical"
+        ) {
             return;
         }
+
 
         let edgeArray;
 
@@ -676,12 +1087,14 @@
             edgeArray = game.verticalEdges;
         }
 
+
         if (
             !edgeArray[row] ||
             typeof edgeArray[row][column] === "undefined"
         ) {
             return;
         }
+
 
         // Already drawn.
 
@@ -697,7 +1110,7 @@
         playAudio("line");
 
 
-        // Check whether this line completed any boxes.
+        // Check completed boxes.
 
         const completed = checkCompletedBoxes(
             orientation,
@@ -706,46 +1119,63 @@
         );
 
 
-        // Redraw the board.
-
         drawBoard();
 
+
+        // Box completed: same player gets another turn.
 
         if (completed > 0) {
 
             game.scores[game.currentPlayer - 1] += completed;
+
             game.claimedBoxes += completed;
 
             updateScores();
 
             playAudio("box");
 
-            // The player gets another turn.
             updateTurn();
 
 
-            // All boxes claimed?
-
             if (game.claimedBoxes >= game.totalBoxes) {
+
                 endGame();
+
+                return;
+
+            }
+
+
+            // DOTTY gets another move if it completed a box.
+
+            if (isDottyTurn()) {
+                scheduleDottyMove();
             }
 
             return;
+
         }
 
 
-        // No box completed, switch player.
+        // No box completed: switch player.
 
         game.currentPlayer =
             game.currentPlayer === 1 ? 2 : 1;
 
         updateTurn();
 
+
+        // If it is now DOTTY's turn, schedule its move.
+
+        if (isDottyTurn()) {
+            scheduleDottyMove();
+        }
+
     }
 
 
     // =====================================
-    // 10. CHECK COMPLETED BOXES
+    // 14. CHECK COMPLETED BOXES
     // =====================================
 
     function checkCompletedBoxes(orientation, row, column) {
@@ -757,13 +1187,9 @@
 
         if (orientation === "horizontal") {
 
-            // Box directly above the line.
-
             if (row > 0) {
                 boxesToCheck.push([row - 1, column]);
             }
-
-            // Box directly below the line.
 
             if (row < game.size) {
                 boxesToCheck.push([row, column]);
@@ -771,13 +1197,9 @@
 
         } else {
 
-            // Box directly to the left.
-
             if (column > 0) {
                 boxesToCheck.push([row, column - 1]);
             }
-
-            // Box directly to the right.
 
             if (column < game.size) {
                 boxesToCheck.push([row, column]);
@@ -817,8 +1239,6 @@
         }
 
 
-        // Box already claimed.
-
         if (game.boxes[row][column] !== 0) {
             return false;
         }
@@ -844,7 +1264,7 @@
 
 
     // =====================================
-    // 11. DRAW BOARD STATE
+    // 15. DRAW BOARD STATE
     // =====================================
 
     function drawBoard() {
@@ -857,9 +1277,11 @@
         const player2 = getPlayer(1);
 
 
-        // Draw completed boxes.
+        // Completed boxes
 
-        const boxElements = game.svg.querySelectorAll(".game-box");
+        const boxElements =
+            game.svg.querySelectorAll(".game-box");
+
 
         boxElements.forEach(box => {
 
@@ -888,7 +1310,7 @@
         });
 
 
-        // Draw horizontal lines.
+        // Horizontal lines
 
         const horizontalLines =
             game.svg.querySelectorAll(".horizontal-edge");
@@ -907,6 +1329,7 @@
 
                 line.setAttribute("stroke", player.color);
                 line.setAttribute("stroke-width", LINE_WIDTH);
+
                 line.classList.add("drawn-edge");
 
                 line.style.pointerEvents = "none";
@@ -916,7 +1339,7 @@
         });
 
 
-        // Draw vertical lines.
+        // Vertical lines
 
         const verticalLines =
             game.svg.querySelectorAll(".vertical-edge");
@@ -935,6 +1358,7 @@
 
                 line.setAttribute("stroke", player.color);
                 line.setAttribute("stroke-width", LINE_WIDTH);
+
                 line.classList.add("drawn-edge");
 
                 line.style.pointerEvents = "none";
@@ -947,7 +1371,7 @@
 
 
     // =====================================
-    // 12. TIMER
+    // 16. TIMER
     // =====================================
 
     function startTimer() {
@@ -972,8 +1396,11 @@
     function stopTimer() {
 
         if (game.timerInterval) {
+
             clearInterval(game.timerInterval);
+
             game.timerInterval = null;
+
         }
 
     }
@@ -991,7 +1418,7 @@
 
 
     // =====================================
-    // 13. PAUSE GAME
+    // 17. PAUSE GAME
     // =====================================
 
     function pauseDotsBoxesGame() {
@@ -1004,6 +1431,8 @@
 
         window.playmateGamePaused = true;
 
+        clearDottyTimer();
+
         stopMusic();
 
         hideGameMenu();
@@ -1012,7 +1441,7 @@
 
 
     // =====================================
-    // 14. RESUME GAME
+    // 18. RESUME GAME
     // =====================================
 
     function resumeDotsBoxesGame() {
@@ -1025,17 +1454,26 @@
 
         window.playmateGamePaused = false;
 
+
+        // Continue DOTTY's turn if it was interrupted.
+
+        if (isDottyTurn()) {
+            scheduleDottyMove();
+        }
+
     }
 
 
     // =====================================
-    // 15. STOP GAME
+    // 19. STOP GAME
     // =====================================
 
     function stopDotsBoxesGame() {
 
         stopTimer();
         stopMusic();
+
+        clearDottyTimer();
 
         game.finished = true;
         game.paused = true;
@@ -1049,7 +1487,7 @@
 
 
     // =====================================
-    // 16. END GAME
+    // 20. END GAME
     // =====================================
 
     function endGame() {
@@ -1065,6 +1503,8 @@
 
         stopTimer();
         stopMusic();
+
+        clearDottyTimer();
 
         playAudio("winner");
 
@@ -1089,20 +1529,23 @@
         }
 
 
-        // Save result for language updates.
-
         window.playmateGameResult = {
-            winner: winner,
-            winnerName: winnerName,
+
+            winner,
+            winnerName,
+
             player1Name: player1.name,
             player2Name: player2.name,
+
             player1Score: game.scores[0],
             player2Score: game.scores[1],
+
             seconds: game.seconds
+
         };
 
 
-        // Update result screen.
+        // Result screen elements
 
         const resultTitle = getElement("resultTitle");
         const resultSubtitle = getElement("resultSubtitle");
@@ -1169,20 +1612,21 @@
         hidePauseOverlay();
 
 
-        // Tell app.js to display the result screen.
-
         window.dispatchEvent(
             new CustomEvent("playmate:game-ended")
         );
 
 
-        console.log("PLAYMATE game completed.", window.playmateGameResult);
+        console.log(
+            "PLAYMATE game completed.",
+            window.playmateGameResult
+        );
 
     }
 
 
     // =====================================
-    // 17. MENU HELPERS
+    // 21. MENU HELPERS
     // =====================================
 
     function hideGameMenu() {
@@ -1208,7 +1652,7 @@
 
 
     // =====================================
-    // 18. PUBLIC GAME FUNCTIONS
+    // 22. PUBLIC GAME FUNCTIONS
     // =====================================
 
     window.startDotsBoxesGame = startDotsBoxesGame;
@@ -1221,20 +1665,31 @@
 
 
     // =====================================
-    // 19. DEBUG INFO
+    // 23. DEBUG INFO
     // =====================================
 
     window.playmateGetGameState = function () {
 
         return {
+
             size: game.size,
+
             currentPlayer: game.currentPlayer,
+
             scores: game.scores.slice(),
+
             paused: game.paused,
             finished: game.finished,
+
             seconds: game.seconds,
+
             claimedBoxes: game.claimedBoxes,
-            totalBoxes: game.totalBoxes
+            totalBoxes: game.totalBoxes,
+
+            mode: game.mode,
+
+            aiThinking: game.aiThinking
+
         };
 
     };
