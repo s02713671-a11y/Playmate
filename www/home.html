@@ -1,0 +1,779 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PLAYMATE – Play Dots and Boxes with Friends or AI</title>
+
+    <meta name="description" content="Play PLAYMATE, a fun offline Dots and Boxes game. Challenge your friend on one phone or play against DOTTY AI. Download free for Android.">
+
+    <meta name="keywords" content="Playmate game, dots and boxes, offline games, two player games, dots and boxes game, Android games, DOTTY AI">
+
+    <meta name="author" content="PLAYMATE">
+    <meta name="theme-color" content="#F5F3EE">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="PLAYMATE – One Phone. Two Players. Endless Fun.">
+    <meta property="og:description" content="Challenge your friends or play against DOTTY AI in this fun offline Dots and Boxes game.">
+    <meta property="og:site_name" content="PLAYMATE">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="PLAYMATE Game">
+    <meta name="twitter:description" content="Play Dots and Boxes with friends or challenge DOTTY AI.">
+
+    <link rel="canonical" href="https://YOUR-DOMAIN.com/">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #F5F3EE;
+            --white: #FFFFFF;
+            --primary: #6558DF;
+            --primary-light: #F0EEFF;
+            --orange: #E69A48;
+            --dark: #35271D;
+            --text: #59402E;
+            --muted: #81796F;
+            --border: #E8E5DF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        .container {
+            width: min(1120px, 90%);
+            margin: auto;
+        }
+
+        /* NAVIGATION */
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(245,243,238,.94);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar {
+            min-height: 74px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 900;
+            letter-spacing: -1.5px;
+            color: var(--primary);
+        }
+
+        .logo span {
+            color: var(--dark);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-download {
+            padding: 11px 19px;
+            background: var(--primary);
+            color: white;
+            border-radius: 10px;
+        }
+
+        /* HERO */
+
+        .hero {
+            padding: 85px 0 75px;
+            overflow: hidden;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            align-items: center;
+            gap: 60px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            padding: 8px 13px;
+            border-radius: 30px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 6vw, 68px);
+            line-height: 1.08;
+            letter-spacing: -3px;
+            font-weight: 900;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 span {
+            color: var(--primary);
+        }
+
+        .hero-description {
+            max-width: 490px;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 13px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px 23px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 8px 22px rgba(101,88,223,.2);
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--dark);
+        }
+
+        .hero-note {
+            margin-top: 20px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        /* GAME PREVIEW */
+
+        .game-preview {
+            position: relative;
+            padding: 32px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 27px;
+            box-shadow: 0 25px 65px rgba(53,39,29,.09);
+            transform: rotate(2deg);
+        }
+
+        .preview-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .preview-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--muted);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #43B581;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .score {
+            padding: 13px;
+            border-radius: 12px;
+            background: #F7F6F3;
+        }
+
+        .score.purple {
+            background: var(--primary-light);
+        }
+
+        .score-name {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .score-number {
+            font-size: 25px;
+            font-weight: 900;
+        }
+
+        .purple .score-number {
+            color: var(--primary);
+        }
+
+        .orange .score-number {
+            color: var(--orange);
+        }
+
+        .dots-board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0;
+            padding: 15px;
+            background: #FAF9F6;
+            border-radius: 15px;
+        }
+
+        .dot-cell {
+            aspect-ratio: 1;
+            position: relative;
+            display: grid;
+            place-items: center;
+        }
+
+        .dot-cell::before {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: #D9D5CE;
+            top: 50%;
+            left: 50%;
+        }
+
+        .dot-cell::after {
+            content: "";
+            position: absolute;
+            height: 100%;
+            width: 3px;
+            background: #D9D5CE;
+            left: 50%;
+            top: 50%;
+        }
+
+        .dot-cell:nth-child(5n)::before {
+            display: none;
+        }
+
+        .dot-cell:nth-last-child(-n+5)::after {
+            display: none;
+        }
+
+        .dot-cell .dot {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--dark);
+            z-index: 2;
+        }
+
+        .dot-cell:nth-child(7)::before,
+        .dot-cell:nth-child(8)::before,
+        .dot-cell:nth-child(12)::before,
+        .dot-cell:nth-child(13)::before {
+            background: var(--primary);
+            height: 5px;
+        }
+
+        .dot-cell:nth-child(7)::after,
+        .dot-cell:nth-child(8)::after {
+            background: var(--orange);
+            width: 5px;
+        }
+
+        .dotty-label {
+            text-align: center;
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 10px;
+            background: #F7F6F3;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* GENERAL SECTIONS */
+
+        section {
+            padding: 75px 0;
+        }
+
+        .section-heading {
+            text-align: center;
+            max-width: 650px;
+            margin: 0 auto 45px;
+        }
+
+        .section-heading h2 {
+            font-size: clamp(28px, 4vw, 39px);
+            letter-spacing: -1.5px;
+            line-height: 1.2;
+            margin-bottom: 13px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* FEATURES */
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .feature-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 27px;
+            border-radius: 18px;
+            transition: .2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            background: var(--primary-light);
+            border-radius: 13px;
+            font-size: 23px;
+            margin-bottom: 18px;
+        }
+
+        .feature-card h3 {
+            font-size: 16px;
+            margin-bottom: 9px;
+        }
+
+        .feature-card p {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        /* HOW TO PLAY */
+
+        .how-section {
+            background: white;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .step {
+            text-align: center;
+            padding: 25px;
+        }
+
+        .step-number {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 17px;
+            display: grid;
+            place-items: center;
+            background: var(--primary);
+            color: white;
+            border-radius: 15px;
+            font-weight: 900;
+            font-size: 19px;
+        }
+
+        .step h3 {
+            font-size: 15px;
+            margin-bottom: 9px;
+        }
+
+        .step p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* DOWNLOAD */
+
+        .download-section {
+            padding: 85px 0;
+        }
+
+        .download-box {
+            padding: 55px 25px;
+            text-align: center;
+            background: var(--dark);
+            color: white;
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .download-box h2 {
+            font-size: clamp(29px, 5vw, 43px);
+            letter-spacing: -1.5px;
+            margin-bottom: 14px;
+        }
+
+        .download-box p {
+            color: #D0C8C0;
+            font-size: 13px;
+            max-width: 500px;
+            margin: 0 auto 25px;
+        }
+
+        .download-box .btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .download-note {
+            margin-top: 16px;
+            font-size: 10px;
+            color: #B8AEA5;
+        }
+
+        /* FAQ */
+
+        .faq-list {
+            max-width: 760px;
+            margin: auto;
+        }
+
+        details {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            margin-bottom: 12px;
+            padding: 17px 20px;
+        }
+
+        summary {
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        details p {
+            color: var(--muted);
+            font-size: 12px;
+            padding-top: 13px;
+            line-height: 1.8;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: white;
+            border-top: 1px solid var(--border);
+            padding: 35px 0;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-text {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* MOBILE */
+
+        @media(max-width: 800px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 45px;
+            }
+
+            .hero {
+                padding: 60px 0;
+            }
+
+            .game-preview {
+                max-width: 470px;
+                width: 100%;
+                margin: auto;
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .steps {
+                grid-template-columns: 1fr;
+                gap: 5px;
+            }
+        }
+
+        @media(max-width: 520px) {
+            .navbar {
+                min-height: 65px;
+            }
+
+            .nav-links {
+                gap: 12px;
+                font-size: 10px;
+            }
+
+            .nav-links a:not(.nav-download) {
+                display: none;
+            }
+
+            .nav-download {
+                padding: 9px 12px;
+            }
+
+            .hero h1 {
+                letter-spacing: -2px;
+            }
+
+            .hero-description {
+                font-size: 14px;
+            }
+
+            .btn {
+                padding: 13px 17px;
+                font-size: 11px;
+            }
+
+            .game-preview {
+                padding: 20px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            section {
+                padding: 60px 0;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+
+    <header>
+        <div class="container navbar">
+
+            <a href="#" class="logo">PLAY<span>MATE</span></a>
+
+            <nav class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#how-to-play">How to Play</a>
+                <a href="#faq">FAQ</a>
+                <a href="#download" class="nav-download">Download App</a>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <!-- HERO -->
+
+    <main>
+
+        <section class="hero">
+            <div class="container hero-grid">
+
+                <div>
+
+                    <div class="eyebrow">
+                        🎮 A Classic Game, A New Experience
+                    </div>
+
+                    <h1>
+                        One Phone.<br>
+                        <span>Two Players.</span><br>
+                        Endless Fun.
+                    </h1>
+
+                    <p class="hero-description">
+                        Bring back the fun of Dots and Boxes!
+                        Challenge your friend on one phone or test
+                        your strategy against DOTTY, your AI opponent.
+                    </p>
+
+                    <div class="hero-buttons">
+
+                        <a href="#download" class="btn btn-primary">
+                            Download PLAYMATE ↓
+                        </a>
+
+                        <a href="#how-to-play" class="btn btn-secondary">
+                            How to Play
+                        </a>
+
+                    </div>
+
+                    <p class="hero-note">
+                        ✓ Offline gameplay &nbsp; ✓ Two-player mode
+                        &nbsp; ✓ DOTTY AI
+                    </p>
+
+                </div>
+
+
+                <!-- GAME PREVIEW -->
+
+                <div class="game-preview">
+
+                    <div class="preview-top">
+
+                        <div class="logo">PLAY<span>MATE</span></div>
+
+                        <div class="preview-label">
+                            <span class="live-dot"></span>
+                            GAME PREVIEW
+                        </div>
+
+                    </div>
+
+                    <div class="scoreboard">
+
+                        <div class="score purple">
+                            <div class="score-name">PLAYER 1</div>
+                            <div class="score-number">03</div>
+                        </div>
+
+                        <div class="score orange">
+                            <div class="score-name">DOTTY</div>
+                            <div class="score-number">02</div>
+                        </div>
+
+                    </div>
+
+                    <div class="dots-board">
+
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+                        <div class="dot-cell"><span class="dot"></span></div>
+
+                    </div>
+
+                    <div class="dotty-label">
+                        🤖 Your next challenge: DOTTY
+                    <
